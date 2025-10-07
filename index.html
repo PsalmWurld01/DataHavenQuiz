@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataHaven Quiz</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0f1f, #10213a);
+      font-family: "Poppins", sans-serif;
+      color: #e0eaff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+
+    .container {
+      background: rgba(20, 30, 50, 0.9);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+      width: 90%;
+      max-width: 420px;
+    }
+
+    h1 {
+      color: #59d8ff;
+      margin-bottom: 20px;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .btn {
+      background: #0077ff;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: #00aaff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 25px;
+      font-size: 0.9rem;
+      color: #88b4ff;
+    }
+
+    footer a {
+      color: #59d8ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🦌 DataHaven Quiz</h1>
+
+    <div id="quiz-box">
+      <h2 id="question">Loading question...</h2>
+      <div id="answers" class="answers"></div>
+      <p id="feedback" class="feedback"></p>
+      <button id="next-btn" class="btn">Next</button>
+    </div>
+
+    <div id="result-box" class="hidden">
+      <h2>Quiz Complete!</h2>
+      <p id="score"></p>
+      <button id="restart-btn" class="btn">Play Again</button>
+    </div>
+
+    <footer>
+      Built with 💙 for DataHaven by 
+      <a href="https://x.com/Hunter_Muel" target="_blank">Psalmuel</a>
+    </footer>
+  </div>
+
+  <script>
+    window.addEventListener("load", function () {
+      const questionEl = document.getElementById("question");
+      const answersEl = document.getElementById("answers");
+      const nextBtn = document.getElementById("next-btn");
+      const resultBox = document.getElementById("result-box");
+      const quizBox = document.getElementById("quiz-box");
+      const scoreEl = document.getElementById("score");
+      const restartBtn = document.getElementById("restart-btn");
+      const feedbackEl = document.getElementById("feedback");
+
+      const quizData = [
+        {
+          question: "What is DataHaven’s main mission?",
+          answers: [
+            "To create memes",
+            "To make data verifiable and tamper-proof",
+            "To trade NFTs",
+            "To store videos onchain"
+          ],
+          correct: 1
+        },
+        {
+          question: "Which network secures DataHaven through restaking?",
+          answers: ["Solana", "Polygon", "EigenLayer", "Base"],
+          correct: 2
+        },
+        {
+          question: "DataHaven is an AVS. What does AVS mean?",
+          answers: [
+            "Autonomous Validation System",
+            "Autonomous Verifiable Service",
+            "Artificial Value Storage",
+            "Asset Verification System"
+          ],
+          correct: 1
+        },
+        {
+          question: "What mascot represents DataHaven?",
+          answers: ["A wolf", "A moose", "An eagle", "A bear"],
+          correct: 1
+        },
+        {
+          question: "What kind of data does DataHaven aim to protect?",
+          answers: [
+            "AI-generated and human data",
+            "Only blockchain metadata",
+            "Only NFTs",
+            "Only DeFi transaction logs"
+          ],
+          correct: 0
+        }
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      nextBtn.disabled = true;
+
+      function showQuestion() {
+        feedbackEl.textContent = "";
+        const q = quizData[currentQuestion];
+        questionEl.textContent = q.question;
+        answersEl.innerHTML = "";
+
+        q.answers.forEach((ans, index) => {
+          const btn = document.createElement("button");
+          btn.classList.add("btn");
+          btn.textContent = ans;
+          btn.onclick = () => selectAnswer(index);
+          answersEl.appendChild(btn);
+        });
+
+        nextBtn.disabled = true;
+      }
+
+      function selectAnswer(index) {
+        const q = quizData[currentQuestion];
+        const allBtns = document.querySelectorAll(".answers .btn");
+
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.correct) b.style.background = "#00b894";
+          if (i === index && i !== q.correct) b.style.background = "#d63031";
+        });
+
+        if (index === q.correct) {
+          score++;
+          feedbackEl.textContent = "✅ Correct!";
+          feedbackEl.style.color = "#00ff99";
+        } else {
+          feedbackEl.textContent = "❌ Incorrect!";
+          feedbackEl.style.color = "#ff6666";
+        }
+
+        nextBtn.disabled = false;
+      }
+
+      nextBtn.addEventListener("click", function () {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          endQuiz();
+        }
+      });
+
+      restartBtn.addEventListener("click", function () {
+        score = 0;
+        currentQuestion = 0;
+        resultBox.classList.add("hidden");
+        quizBox.classList.remove("hidden");
+        showQuestion();
+      });
+
+      function endQuiz() {
+        quizBox.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+        scoreEl.textContent = `You scored ${score} / ${quizData.length}!`;
+      }
+
+      // Start quiz
+      showQuestion();
+    });
+  </script>
+</body>
+</html>
